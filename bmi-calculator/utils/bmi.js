@@ -3,28 +3,18 @@ function calculateBMI(weightKg, heightCm) {
     return weightKg / (heightM * heightM);
 }
 
+// Границы < 25 и < 30 вместо 24.9 и 29.9 из задания:
+// иначе значения вроде 24.95 не попадают ни в одну категорию
 function getCategory(bmi) {
     if (bmi < 18.5) {
-        return {
-            label: 'Underweight',
-            css: 'underweight'
-        }
-    } else if (bmi >= 18.5 && bmi < 24.9) {
-        return {
-            label: 'Normal weight',
-            css: 'normal'
-        };
-    } else if (bmi >= 25 && bmi < 29.9) {
-        return {
-            label: 'Overweight',
-            css: 'overweight'
-        };
+        return { key: 'underweight', label: 'Underweight' };
+    } else if (bmi < 25) {
+        return { key: 'normal', label: 'Normal weight' };
+    } else if (bmi < 30) {
+        return { key: 'overweight', label: 'Overweight' };
     } else {
-        return {
-            label: 'Obese',
-            css: 'obese'
-        };
+        return { key: 'obese', label: 'Obese' };
     }
-}   
+}
 
 module.exports = { calculateBMI, getCategory };

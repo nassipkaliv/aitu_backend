@@ -1,32 +1,31 @@
 const express = require('express');
+const path = require('path');
 const { calculateBMI, getCategory } = require('../utils/bmi');
 
 const router = express.Router();
 
+// GET / — отдать HTML-страницу с формой
 router.get('/', (req, res) => {
-    res.render('index', { result: null, error: null, values: {} });
+    res.sendFile(path.join(__dirname, '..', 'views', 'index.html'));
 });
 
+// POST /calculate-bmi — принять JSON { weight, height }, вернуть JSON с результатом
 router.post('/calculate-bmi', (req, res) => {
-    const weight = parseFloat(req.body.weight);
-    const height = parseFloat(req.body.height);
+    const body = req.body || {}; // если тела нет, req.body будет undefined
+    const weight = Number(body.weight);
+    const height = Number(body.height);
 
+    // Серверная валидация: клиентской проверке доверять нельзя
     if (!Number.isFinite(weight) || !Number.isFinite(height) || weight <= 0 || height <= 0) {
-        return res.status(400).render('index', {
-            result: null,
-            error: 'Weight and heght must be positive numbers.',
-            values: req.body,
-        });
+        return res.status(400).json({ error: 'Weight and height must be positive numbers.' });
     }
 
-    const bmi = calculateBMI(weight, height);
+    // Сначала округляем, потом определяем категорию —
+    // чтобы категория совпадала с числом, которое видит пользователь
+    const bmi = Number(calculateBMI(weight, height).toFixed(1));
     const category = getCategory(bmi);
 
-    res.render('index', {
-        result: { bmi: bmi.toFixed(1), category },
-        error: null,
-        values: req.body,
-    });
+    res.json({ bmi, category });
 });
 
 module.exports = router;
