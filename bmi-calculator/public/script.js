@@ -13,24 +13,22 @@ function showError(message) {
 function showResult(data) {
     bmiValue.textContent = data.bmi;
     bmiCategory.textContent = data.category.label;
-    resultBox.className = `result ${data.category.key}`; // убирает hidden и ставит цвет
+    resultBox.className = `result ${data.category.key}`; 
     errorBox.classList.add('hidden');
 }
 
 form.addEventListener('submit', async (event) => {
-    event.preventDefault(); // браузер не отправляет форму сам и не перезагружает страницу
+    event.preventDefault(); 
 
     const weight = parseFloat(form.weight.value);
     const height = parseFloat(form.height.value);
 
-    // 1. Клиентская проверка — до запроса на сервер
     if (!(weight > 0) || !(height > 0)) {
         showError('Please enter positive numbers for weight and height.');
         return;
     }
 
     try {
-        // 2. Отправляем данные на сервер в формате JSON
         const response = await fetch('/calculate-bmi', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -39,7 +37,6 @@ form.addEventListener('submit', async (event) => {
 
         const data = await response.json();
 
-        // 3. Сервер мог ответить ошибкой (статус 400)
         if (!response.ok) {
             showError(data.error);
             return;
@@ -47,7 +44,6 @@ form.addEventListener('submit', async (event) => {
 
         showResult(data);
     } catch (err) {
-        // Сервер выключен или пропала сеть
         showError('Could not reach the server. Please try again.');
     }
 });
