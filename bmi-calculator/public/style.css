@@ -62,7 +62,6 @@ button:hover { background: #2563eb; }
 .bmi-value { font-size: 20px; }
 .bmi-category { font-weight: 700; font-size: 18px; }
 
-/* Цвет по категории */
 .underweight { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
 .normal      { background: #dcfce7; border-color: #22c55e; color: #166534; }
 .overweight  { background: #fef9c3; border-color: #eab308; color: #854d0e; }
