@@ -34,4 +34,14 @@ function toWeatherReport(city, observation) {
     };
 }
 
-module.exports = { findCity, getLatestObservation, toWeatherReport };
+function toCityInfo(city) {
+    return {
+        name: city.name,
+        countryCode: city.countryCode,
+        coordinates: city.coordinates,
+    };
+}
+
+
+
+module.exports = { findCity, getLatestObservation, toWeatherReport, toCityInfo };
