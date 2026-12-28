@@ -1,0 +1,17 @@
+{
+  "name": "weather-api",
+  "version": "1.0.0",
+  "description": "Weather API application with Express.js (Assignment 3)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

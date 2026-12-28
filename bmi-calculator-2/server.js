@@ -1,5 +1,5 @@
 const express = require('express');
-const path = require('node:path');
+const path = require('path');
 const bmiRoutes = require('./routes/bmiRoutes');
 
 const app = express();

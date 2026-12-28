@@ -1,5 +1,5 @@
-const { readFile } = require('node:fs/promises');
-const path = require('node:path');
+const { readFile } = require('fs/promises');
+const path = require('path');
 const { calculateBMI, getCategory } = require('../models/bmiModel');
 
 const VIEW_PATH = path.join(__dirname, '..', 'views', 'index.html');
