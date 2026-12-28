@@ -179,6 +179,7 @@ weather-api/
 │   └── script.js             Sends requests to the Express API and renders responses
 ├── postman/
 │   └── weather-api.postman_collection.json   API tests
+├── screenshots/              Postman Runner results (evidence of API tests)
 ├── package.json
 ├── package-lock.json
 └── README.md
@@ -202,3 +203,15 @@ Middleware order in `server.js`:
 3. Open the collection and click Run. Keep the default order, because test 7 checks the observation created by test 5.
 
 The collection uses the `baseUrl` variable, which defaults to `http://localhost:3000`.
+
+### Test results
+
+The collection was run in the Postman Collection Runner: 12 requests, 28 tests passed, 0 failed, 0 errors.
+
+| Screenshot | Shows |
+|---|---|
+| [postman-run-1.png](screenshots/postman-run-1.png) | Run summary and tests 01–04 |
+| [postman-run-2.png](screenshots/postman-run-2.png) | Tests 05–09 (POST 201, validation 400, GET after POST) |
+| [postman-run-3.png](screenshots/postman-run-3.png) | Tests 08–12 (route not found and extra cases) |
+
+![Postman run summary](screenshots/postman-run-1.png)
