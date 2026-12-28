@@ -1,0 +1,321 @@
+{
+  "info": {
+    "name": "Weather API - Assignment 3",
+    "description": "Required API tests for the Weather API (Express 5). Start the server with npm start, then run the collection in order: test 07 checks the observation created by test 05.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 GET /api/weather?city=Astana - latest observation (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('City is Astana', () => pm.expect(json.city).to.eql('Astana'));",
+              "pm.test('Has all weather fields', () => pm.expect(json).to.include.all.keys('countryCode', 'coordinates', 'temperatureC', 'description', 'humidity', 'windSpeedMps', 'observedAt'));",
+              "pm.test('Marked as sample data', () => pm.expect(json.source).to.eql('sample'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/weather?city=Astana"
+      }
+    },
+    {
+      "name": "02 GET /api/weather - missing city (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('JSON error about missing city', () => pm.expect(pm.response.json().error).to.match(/required/i));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/weather"
+      }
+    },
+    {
+      "name": "03 GET /api/weather?city=Unknown - city not found (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+              "pm.test('JSON error: city not found', () => pm.expect(pm.response.json().error).to.match(/not found/i));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/weather?city=Unknown"
+      }
+    },
+    {
+      "name": "04 GET /api/cities/Astana - city info (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Name and country code', () => { pm.expect(json.name).to.eql('Astana'); pm.expect(json.countryCode).to.eql('KZ'); });",
+              "pm.test('Coordinates are numbers', () => { pm.expect(json.coordinates.latitude).to.be.a('number'); pm.expect(json.coordinates.longitude).to.be.a('number'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/cities/Astana"
+      }
+    },
+    {
+      "name": "05 POST /api/weather - valid observation (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Returns the new observation', () => { pm.expect(json.city).to.eql('Astana'); pm.expect(json.temperatureC).to.eql(-8); pm.expect(json.description).to.eql('Cloudy'); pm.expect(json.humidity).to.eql(70); pm.expect(json.windSpeedMps).to.eql(4.5); });",
+              "pm.collectionVariables.set('postedAt', json.observedAt);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"city\":\"Astana\",\"temperatureC\":-8,\"description\":\"Cloudy\",\"humidity\":70,\"windSpeedMps\":4.5}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/weather"
+      }
+    },
+    {
+      "name": "06 POST /api/weather - invalid fields (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "const json = pm.response.json();",
+              "pm.test('JSON validation error', () => pm.expect(json.error).to.eql('Validation failed'));",
+              "pm.test('All four invalid fields reported', () => pm.expect(json.details).to.have.lengthOf(4));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"city\":\"Astana\",\"temperatureC\":\"cold\",\"description\":\"\",\"humidity\":150,\"windSpeedMps\":-1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/weather"
+      }
+    },
+    {
+      "name": "07 GET /api/weather?city=Astana - after POST returns new observation (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Latest observation is the one from test 05', () => { pm.expect(json.temperatureC).to.eql(-8); pm.expect(json.description).to.eql('Cloudy'); pm.expect(json.observedAt).to.eql(pm.collectionVariables.get('postedAt')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/weather?city=Astana"
+      }
+    },
+    {
+      "name": "08 GET /api/unknown - route not found (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+              "pm.test('JSON error: route not found', () => pm.expect(pm.response.json().error).to.match(/route not found/i));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/unknown"
+      }
+    },
+    {
+      "name": "09 Extra: GET /api/weather?city=aStAnA - case-insensitive (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Found Astana', () => pm.expect(pm.response.json().city).to.eql('Astana'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/weather?city=aStAnA"
+      }
+    },
+    {
+      "name": "10 Extra: GET /api/cities/Paris - not supported (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+              "pm.test('JSON error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/cities/Paris"
+      }
+    },
+    {
+      "name": "11 Extra: POST /api/weather - unknown city (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+              "pm.test('JSON error: city not found', () => pm.expect(pm.response.json().error).to.match(/not found/i));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"city\":\"Paris\",\"temperatureC\":5,\"description\":\"Rain\",\"humidity\":80,\"windSpeedMps\":3}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/weather"
+      }
+    },
+    {
+      "name": "12 Extra: POST /api/weather - malformed JSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('JSON error: malformed JSON', () => pm.expect(pm.response.json().error).to.match(/malformed/i));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"city\": \"Astana\", \"temperatureC\": ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/weather"
+      }
+    }
+  ]
+}

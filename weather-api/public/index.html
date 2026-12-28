@@ -2,9 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Weather</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <h1>Weather app works</h1>
+  <main class="card">
+    <header class="card-header">
+      <h1>Weather</h1>
+      <span class="badge">Sample data</span>
+    </header>
+
+    <form id="search-form" class="search">
+      <label for="city" class="visually-hidden">City</label>
+      <input type="text" id="city" name="city" placeholder="Enter a city, e.g. Astana" autocomplete="off">
+      <button type="submit" id="search-button">Search</button>
+    </form>
+    <p class="hint">Available: Astana, Bangkok, Phuket</p>
+
+    <p id="error" class="error hidden" role="alert"></p>
+
+    <section id="result" class="result hidden" aria-live="polite">
+      <div class="result-top">
+        <div>
+          <h2 id="result-city"></h2>
+          <p id="result-coordinates" class="muted"></p>
+        </div>
+        <p id="result-temperature" class="temperature"></p>
+      </div>
+      <p id="result-description" class="description"></p>
+      <dl class="details">
+        <div>
+          <dt>Humidity</dt>
+          <dd id="result-humidity"></dd>
+        </div>
+        <div>
+          <dt>Wind</dt>
+          <dd id="result-wind"></dd>
+        </div>
+        <div>
+          <dt>Observed</dt>
+          <dd id="result-observed"></dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <script src="/script.js"></script>
 </body>
 </html>

@@ -20,6 +20,20 @@ function getLatestObservation(cityName) {
     return observations.findLast((observation) => observation.city === cityName);
 }
 
+function addObservation(cityName, { temperatureC, description, humidity, windSpeedMps }) {
+    const observation = {
+        city: cityName,
+        temperatureC,
+        description: description.trim(),
+        humidity,
+        windSpeedMps,
+        observedAt: new Date().toISOString(),
+    };
+
+    observations.push(observation);
+    return observation;
+}
+
 function toWeatherReport(city, observation) {
     return {
         city: city.name,
@@ -44,4 +58,4 @@ function toCityInfo(city) {
 
 
 
-module.exports = { findCity, getLatestObservation, toWeatherReport, toCityInfo };
+module.exports = { findCity, getLatestObservation, addObservation,toWeatherReport, toCityInfo };
